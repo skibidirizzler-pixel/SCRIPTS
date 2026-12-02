@@ -1,0 +1,1 @@
+loadstring(game:HttpGet("https://rscripts.net/raw/monochrome-esp-walkspeed-tp_1789209016662_gb3rVDwAvl.txt",true))()

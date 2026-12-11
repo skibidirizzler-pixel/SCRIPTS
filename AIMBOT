@@ -152,6 +152,7 @@ local triggerEnabled = false -- off until you flip the switch
 
 local aimPart = AIM_PART
 local aimWallCheck = AIM_WALL_CHECK
+local aimTeamCheck = true
 local showFov = SHOW_FOV
 local espTeamCheck = ESP_TEAM_CHECK
 local espMaxStuds = ESP_MAX_STUDS
@@ -328,7 +329,7 @@ local function getClosestTarget(camera, mousePos)
 	else
 		for _, other in ipairs(Players:GetPlayers()) do
 			local character = other.Character
-			if other ~= player and character then
+			if other ~= player and character and not (aimTeamCheck and isTeammate(other)) then
 				local humanoid = character:FindFirstChildOfClass("Humanoid")
 				local part = getBodyPart(character, resolveAimPart(character))
 				if humanoid and humanoid.Health > 0 and part and part:IsA("BasePart") then
@@ -2417,6 +2418,10 @@ local function buildGui()
 end)
 ui.aimWall = createSwitchRow(aimBody, 6, "Wall check", aimWallCheck, AIM_ACCENT, function(v)
 	aimWallCheck = v
+
+end)
+ui.aimTeam = createSwitchRow(aimBody, 7, "Team check", aimTeamCheck, AIM_ACCENT, function(v)
+	aimTeamCheck = v
 end)
 	ui.showFov = createSwitchRow(aimBody, 2, "Show FOV", showFov, AIM_ACCENT, function(v)
 		showFov = v

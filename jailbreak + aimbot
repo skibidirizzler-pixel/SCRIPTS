@@ -3,13 +3,13 @@ local Players = game:GetService("Players")
 local player = Players.LocalPlayer
 
 local DESTINATIONS = {
-	mp5     = Vector3.new(814, 104, 2229),
-	shotgun = Vector3.new(820, 104, 2230), -- change this when you have the real spot
+	mp5     = Vector3.new(814, 106, 2230),
+	shotgun = Vector3.new(820, 106, 2230), -- change this when you have the real spot
+	ak47    = Vector3.new(-931, 98, 2039),
 }
 
-local GRAB_DELAY = 0.5 -- seconds to wait at each spot during "Grab All"
+local STAY_TIME = 0.5 -- seconds spent at the spot before returning
 
-local savedCFrame = nil
 local busy = false
 
 local gui = Instance.new("ScreenGui")
@@ -18,7 +18,7 @@ gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(220, 210)
+frame.Size = UDim2.fromOffset(220, 165)
 frame.Position = UDim2.fromScale(0.02, 0.4)
 frame.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
 frame.Parent = gui
@@ -38,51 +38,21 @@ local function getRoot()
 	return char and char:FindFirstChild("HumanoidRootPart")
 end
 
--- Saves where you're standing, unless you're already at one of the
--- destinations (so clicking MP5 then Shotgun doesn't overwrite your real spot)
-local function rememberPosition()
+-- Teleports to the spot, waits, then returns to where you were standing
+local function visit(key)
+	if busy then return end
 	local root = getRoot()
 	if not root then return end
-	for _, pos in DESTINATIONS do
-		if (root.Position - pos).Magnitude < 15 then
-			return
-		end
-	end
-	savedCFrame = root.CFrame
-end
 
-local function moveTo(cf)
-	local char = player.Character
-	if char then
-		char:PivotTo(cf)
-	end
-end
-
-local function teleportTo(key)
-	local pos = DESTINATIONS[key]
-	if not pos or busy then return end
-	rememberPosition()
-	moveTo(CFrame.new(pos))
-end
-
-local function teleportBack()
-	if busy or not savedCFrame then return end
-	moveTo(savedCFrame)
-end
-
-local function grabAll()
-	if busy then return end
 	busy = true
+	local char = player.Character
+	local origin = root.CFrame
 
-	rememberPosition()
-	local origin = savedCFrame
+	char:PivotTo(CFrame.new(DESTINATIONS[key]))
+	task.wait(STAY_TIME)
 
-	moveTo(CFrame.new(DESTINATIONS.mp5))
-	task.wait(GRAB_DELAY)
-	moveTo(CFrame.new(DESTINATIONS.shotgun))
-	task.wait(GRAB_DELAY)
-	if origin then
-		moveTo(origin)
+	if player.Character == char then -- skip if you died or respawned
+		char:PivotTo(origin)
 	end
 
 	busy = false
@@ -101,10 +71,9 @@ local function button(text, callback)
 	b.Activated:Connect(callback)
 end
 
-button("Teleport to MP5", function() teleportTo("mp5") end)
-button("Teleport to Shotgun", function() teleportTo("shotgun") end)
-button("Teleport Back", teleportBack)
-button("Grab All", grabAll)
+button("Teleport to MP5", function() visit("mp5") end)
+button("Teleport to Shotgun", function() visit("shotgun") end)
+button("Teleport to AK47", function() visit("ak47") end)
 
 --aimbot
 -- LocalScript -> put in StarterPlayer > StarterPlayerScripts, name it "AimClient"

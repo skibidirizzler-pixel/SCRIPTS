@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
 
@@ -18,7 +19,7 @@ gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(220, 165)
+frame.Size = UDim2.fromOffset(220, 255)
 frame.Position = UDim2.fromScale(0.02, 0.4)
 frame.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
 frame.Parent = gui
@@ -58,6 +59,17 @@ local function visit(key)
 	busy = false
 end
 
+-- Clones a tool from ReplicatedStorage.Tools into your backpack
+local function giveTool(name)
+	local tools = ReplicatedStorage:FindFirstChild("Tools")
+	local template = tools and tools:FindFirstChild(name)
+	if not template then
+		warn("Tool not found in ReplicatedStorage.Tools:", name)
+		return
+	end
+	template:Clone().Parent = player:WaitForChild("Backpack")
+end
+
 local function button(text, callback)
 	local b = Instance.new("TextButton")
 	b.Size = UDim2.new(1, 0, 0, 40)
@@ -74,6 +86,8 @@ end
 button("Teleport to MP5", function() visit("mp5") end)
 button("Teleport to Shotgun", function() visit("shotgun") end)
 button("Teleport to AK47", function() visit("ak47") end)
+button("Get Key card", function() giveTool("Key card") end)
+button("Get Riot Shield", function() giveTool("Riot Shield") end)
 
 --aimbot
 -- LocalScript -> put in StarterPlayer > StarterPlayerScripts, name it "AimClient"
